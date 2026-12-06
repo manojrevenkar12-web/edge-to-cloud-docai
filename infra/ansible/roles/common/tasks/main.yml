@@ -1,0 +1,19 @@
+- name: Install Docker and the compose plugin
+  ansible.builtin.apt:
+    name: [docker.io, docker-compose-v2, ca-certificates]
+    state: present
+    update_cache: true
+
+- name: Create the docai directory
+  ansible.builtin.file:
+    path: "{{ docai_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Keep documents on local disk only (no swap of document data to network shares)
+  ansible.builtin.file:
+    path: "{{ docai_dir }}/spool"
+    state: directory
+    mode: "0700"

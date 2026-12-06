@@ -1,0 +1,99 @@
+# Pre-registered claims, written after the development run and before the held-out run.
+# Each reads a number from the report by dotted path; "ratio_to" divides it by another number first.
+checks:
+  - id: cheaper_than_keying
+    owner: platform
+    claim: Costs at least 70% less than clerks keying every document
+    metric: paired.cost_eur_rel_vs_manual.mean
+    op: lt
+    value: -0.7
+  - id: fewer_clerk_hours
+    owner: platform
+    claim: Needs at least 90% fewer clerk hours than keying every document
+    metric: paired.clerk_hours_rel_vs_manual.mean
+    op: lt
+    value: -0.9
+  - id: fewer_mistakes_than_clerks
+    owner: platform
+    claim: At most half as many documents leave with a wrong field as when clerks key them
+    metric: designs.platform.wrong_doc_rate.mean
+    ratio_to: designs.manual.wrong_doc_rate.mean
+    op: lt
+    value: 0.5
+  - id: model_alone_is_not_enough
+    owner: platform
+    claim: Sending every page to the on-prem model leaves at least 5x as many wrong documents
+    metric: designs.onprem_only.wrong_doc_rate.mean
+    ratio_to: designs.platform.wrong_doc_rate.mean
+    op: gt
+    value: 5
+  - id: agreement_check_pays
+    owner: platform
+    claim: Removing the agreement check adds more than 200 wrong documents a quarter
+    metric: paired.platform_no_agreement.wrong_docs.mean
+    op: gt
+    value: 200
+  - id: edge_gate_pays
+    owner: platform
+    claim: Sending every page to a model instead of gating on the edge costs at least 10% more
+    metric: paired.platform_no_gate.cost_rel.mean
+    op: gt
+    value: 0.1
+  - id: unseen_stays_low
+    owner: gate
+    claim: Of documents finished without a person, under 1% carry a wrong field
+    metric: designs.platform.silent_error_rate.mean
+    op: lt
+    value: 0.01
+  - id: most_finish_without_a_person
+    owner: gate
+    claim: At least 85% of documents finish without a person
+    metric: designs.platform.straight_through.mean
+    op: gt
+    value: 0.85
+  - id: deadlines
+    owner: router
+    claim: Under 5% of documents miss their deadline, at most a fifth of today's rate
+    metric: designs.platform.sla_miss.mean
+    ratio_to: designs.manual.sla_miss.mean
+    op: lt
+    value: 0.2
+  - id: no_residency_breach
+    owner: router
+    claim: No restricted document is sent to the cloud
+    metric: designs.platform.residency_violations.mean
+    op: le
+    value: 0
+  - id: ignoring_residency_leaks
+    owner: router
+    claim: "(held-out outage) A router that ignores residency sends restricted documents to the cloud"
+    metric: designs.platform_ignore_residency.residency_violations.mean
+    op: gt
+    value: 0
+  - id: new_forms_not_silently_wrong
+    owner: gate
+    claim: "(held-out new forms) Under 1% of new-form documents leave wrong without a person"
+    metric: designs.platform.unseen_silent.mean
+    ratio_to: designs.platform.unseen_docs.mean
+    op: lt
+    value: 0.01
+  - id: int8_keeps_accuracy
+    owner: edge
+    claim: The int8 edge classifier is within half a point of fp32 on real OCR output
+    metric: models.edge_int8_acc.mean
+    ratio_to: models.edge_fp32_acc.mean
+    op: ge
+    value: 0.995
+  - id: int8_is_small
+    owner: edge
+    claim: The int8 model is under 30% of the fp32 size
+    metric: models.edge_int8_kb.mean
+    ratio_to: models.edge_fp32_kb.mean
+    op: lt
+    value: 0.3
+  - id: onprem_does_not_pay_yet
+    owner: architecture
+    claim: At this volume the platform without the on-prem server costs at least 50% less
+    metric: paired.platform_no_onprem.cost_rel.mean
+    op: lt
+    value: -0.5

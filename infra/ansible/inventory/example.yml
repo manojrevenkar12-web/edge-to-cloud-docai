@@ -1,0 +1,16 @@
+docai:
+  children:
+    onprem_gpu:
+      hosts:
+        gpu01.institution.internal:
+          docai_slots: 12
+    edge:
+      hosts:
+        edge-grants.institution.internal: {docai_client: grants}
+        edge-procurement.institution.internal: {docai_client: procurement}
+        edge-staff.institution.internal: {docai_client: staff}
+        edge-citizens.institution.internal: {docai_client: citizens}
+  vars:
+    docai_image: ghcr.io/manojrevenkar12-web/edge-to-cloud-docai
+    docai_version: "0.1.0"
+    docai_dir: /opt/docai

@@ -1,0 +1,55 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-eng tesseract-ocr-fra tesseract-ocr-deu fonts-dejavu-core
+      - run: pip install -e ".[dev]" uvicorn
+      - run: ruff check src tests
+      - run: pytest -q
+      - name: README and console data are generated from the reports
+        run: |
+          docai report
+          git diff --exit-code README.md web/public/data/report.json
+      - run: docai check
+
+  infra:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform -chdir=infra/azure fmt -check -recursive
+      - run: terraform -chdir=infra/azure init -backend=false
+      - run: terraform -chdir=infra/azure validate
+      - run: pip install ansible-core
+      - run: ansible-playbook -i infra/ansible/inventory/example.yml infra/ansible/site.yml --syntax-check
+      - run: docker build -f docker/Dockerfile -t docai:ci .
+      - run: |
+          docker run -d --name docai -p 8080:8080 docai:ci
+          for i in $(seq 1 30); do curl -sf localhost:8080/v1/health && break; sleep 1; done
+          curl -sf localhost:8080/v1/health
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npx tsc -b
+      - run: npm test
+      - run: npm run build

@@ -1,0 +1,20 @@
+- name: Install the NVIDIA container toolkit
+  ansible.builtin.apt:
+    name: nvidia-container-toolkit
+    state: present
+
+- name: Configure Docker for the NVIDIA runtime
+  ansible.builtin.command: nvidia-ctk runtime configure --runtime=docker
+  register: ctk
+  changed_when: "'updated' in ctk.stdout"
+  notify: Restart docker
+
+- name: Write the compose file (vLLM + docai worker)
+  ansible.builtin.template:
+    src: compose.yml.j2
+    dest: "{{ docai_dir }}/compose.yml"
+    mode: "0640"
+
+- name: Start the stack
+  ansible.builtin.command: docker compose -f {{ docai_dir }}/compose.yml up -d
+  changed_when: true

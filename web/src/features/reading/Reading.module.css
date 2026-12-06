@@ -1,0 +1,16 @@
+.grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--s4); }
+.card { background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--s5); display: grid; gap: var(--s3); align-content: start; }
+.card h3 { font-size: var(--step-1); }
+.table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.table th, .table td { padding: 7px 6px; border-bottom: 1px solid var(--rule); text-align: left; }
+.table thead th { font-weight: 500; color: var(--ink-faint); font-size: 0.8rem; }
+.table th[scope="row"] { font-weight: 500; }
+.table td:nth-child(2) { text-align: right; }
+.table td:last-child { display: grid; grid-template-columns: 1fr 48px; gap: var(--s2); align-items: center; text-align: right; }
+.track { height: 8px; background: var(--paper); border-radius: 2px; overflow: hidden; }
+.track span { display: block; height: 100%; background: var(--edge); }
+.facts { margin: 0; display: grid; gap: 10px; }
+.facts div { display: grid; gap: 2px; }
+.facts dt { font-size: 0.8rem; color: var(--ink-faint); }
+.facts dd { margin: 0; font-weight: 600; }
+@media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }

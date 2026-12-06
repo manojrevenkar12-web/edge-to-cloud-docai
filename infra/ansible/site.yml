@@ -1,0 +1,19 @@
+# On-prem GPU server and the edge boxes in each office. The same docai container runs on both; only the model
+# server next to it differs (vLLM with an open-weight 24B model on-prem, a 3B model on the Jetson).
+- name: Base for every docai host
+  hosts: docai
+  become: true
+  roles:
+    - common
+
+- name: On-prem GPU server
+  hosts: onprem_gpu
+  become: true
+  roles:
+    - onprem_gpu
+
+- name: Office edge boxes (Jetson Orin)
+  hosts: edge
+  become: true
+  roles:
+    - jetson_edge

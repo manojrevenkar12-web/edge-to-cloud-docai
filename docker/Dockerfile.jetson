@@ -1,0 +1,13 @@
+# JetPack 6 (L4T r36) base; ONNX Runtime from the Jetson wheel index so the int8 classifier runs on the Orin.
+FROM nvcr.io/nvidia/l4t-jetpack:r36.4.0
+RUN apt-get update && apt-get install -y --no-install-recommends python3-pip tesseract-ocr tesseract-ocr-eng \
+      tesseract-ocr-fra tesseract-ocr-deu fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY pyproject.toml ./
+COPY src ./src
+COPY configs ./configs
+COPY models ./models
+RUN pip3 install --no-cache-dir --extra-index-url https://pypi.jetson-ai-lab.dev/jp6/cu126 onnxruntime-gpu \
+ && pip3 install --no-cache-dir -e . uvicorn
+EXPOSE 8080
+CMD ["docai", "serve", "--port", "8080"]

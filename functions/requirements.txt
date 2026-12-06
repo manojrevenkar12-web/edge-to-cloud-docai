@@ -1,0 +1,4 @@
+azure-functions>=1.20
+azure-identity>=1.17
+azure-storage-blob>=12.20
+edge-to-cloud-docai @ file:..

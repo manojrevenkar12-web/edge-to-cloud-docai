@@ -1,0 +1,38 @@
+# Where a document can run. Throughput, latency and prices are planning assumptions, stated so they can be changed.
+azure_functions:
+  region: westeurope
+  allowed: [public, internal]        # restricted documents may not leave the institution's premises
+  cold_start_p: 0.06
+  cold_start_s: 6.0
+  ocr_s_per_page: 1.2                # OCR in the function (Tesseract in the container)
+  llm: llm_cloud
+  llm_overhead_s: 1.2
+  tokens_out_per_s: 60
+  tokens_in_per_s: 4000
+  price_in_per_mtok: 2.0             # EUR per million input tokens, hosted open-weight model
+  price_out_per_mtok: 6.0
+  function_eur_per_doc: 0.0004       # executions plus GB-seconds
+  egress_eur_per_doc: 0.0002
+onprem_gpu:
+  allowed: [public, internal, restricted]
+  servers: 1
+  slots: 12                          # concurrent sequences under continuous batching
+  ocr_workers: 8
+  ocr_s_per_page: 0.6
+  llm: llm_onprem
+  llm_overhead_s: 0.4
+  tokens_out_per_s: 35               # per sequence while batched
+  tokens_in_per_s: 2500
+  monthly_eur: 2900                  # amortised server, power, rack and support
+edge_jetson:
+  allowed: [public, internal, restricted]
+  per_client: 1                      # one box in each institution's office
+  ocr_workers: 3
+  ocr_s_per_page: 2.4
+  classify_ms: 4.0                   # int8 ONNX; fp32 measured slower, see the edge model table
+  llm: slm_edge
+  slots: 2
+  llm_overhead_s: 0.6
+  tokens_out_per_s: 14
+  tokens_in_per_s: 450
+  monthly_eur: 95                    # amortised box over 36 months, power and support

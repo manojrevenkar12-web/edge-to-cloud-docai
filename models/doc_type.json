@@ -1,0 +1,24 @@
+{
+ "classes": [
+  "complaint",
+  "contract_amendment",
+  "grant_application",
+  "invoice",
+  "meeting_minutes",
+  "reimbursement_claim"
+ ],
+ "n_features": 16384,
+ "analyzer": "char_wb",
+ "ngram_range": [
+  3,
+  5
+ ],
+ "gate": {
+  "cls": 0.5,
+  "ocr": 30
+ },
+ "bytes": {
+  "fp32": 393407,
+  "int8": 99051
+ }
+}

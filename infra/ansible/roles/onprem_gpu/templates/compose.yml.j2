@@ -1,0 +1,19 @@
+services:
+  llm:
+    image: vllm/vllm-openai:latest
+    command: ["--model", "mistralai/Mistral-Small-3.1-24B-Instruct-2503", "--max-num-seqs", "{{ docai_slots }}",
+              "--max-model-len", "16384", "--quantization", "fp8"]
+    deploy:
+      resources:
+        reservations:
+          devices: [{driver: nvidia, count: all, capabilities: [gpu]}]
+    ports: ["127.0.0.1:8000:8000"]
+    restart: unless-stopped
+  docai:
+    image: "{{ docai_image }}:{{ docai_version }}"
+    environment:
+      DOCAI_TARGET: onprem_gpu
+      DOCAI_LLM_ENDPOINT: http://llm:8000/v1
+    ports: ["8080:8080"]
+    volumes: ["{{ docai_dir }}/spool:/spool"]
+    restart: unless-stopped

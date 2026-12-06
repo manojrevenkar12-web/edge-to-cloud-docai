@@ -1,0 +1,18 @@
+.fig { margin: 0; background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--s5); display: grid; gap: var(--s3); }
+.cap { font-family: var(--display); font-size: var(--step-1); }
+.legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); font-size: var(--step--1); color: var(--ink-soft); }
+.legend li { display: inline-flex; align-items: center; gap: 6px; }
+.legend span { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.head, .rows li { display: grid; grid-template-columns: minmax(130px, 1.1fr) 2.4fr 52px 64px; gap: var(--s3); align-items: center; }
+.head { font-size: 0.78rem; color: var(--ink-faint); text-align: right; }
+.rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.name { font-size: 0.9rem; line-height: 1.25; }
+.primary .name { font-weight: 700; }
+.bar { display: flex; height: 18px; gap: 2px; background: transparent; }
+.bar span { display: block; height: 100%; }
+.bar span:first-child { border-radius: 2px 0 0 2px; }
+.bar span:last-child { border-radius: 0 2px 2px 0; }
+.wrong, .cost { text-align: right; font-size: 0.92rem; }
+.primary .wrong, .primary .cost { font-weight: 700; }
+.note { font-size: 0.8rem; color: var(--ink-faint); }
+@media (max-width: 560px) { .head, .rows li { grid-template-columns: 1fr 52px 64px; } .bar { grid-column: 1 / -1; grid-row: 2; } .head span:nth-child(2) { display: none; } }

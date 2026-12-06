@@ -1,0 +1,71 @@
+# The world: four public bodies sending documents for a quarter. Every number here is an assumption, not data.
+days: 60                       # working days in the quarter
+hours: [8, 18]                 # office hours; arrivals outside them are rare
+pool_per_seed: 320             # distinct documents rendered and OCR'd per seed; arrivals replay them
+unseen_share: 0.0              # share of template variant 2 (new forms); held-out shock raises it
+
+clients:
+  - id: grants
+    prefix: GRA
+    name: {en: Executive Agency for Research Grants, fr: Agence exécutive pour les subventions de recherche, de: Exekutivagentur für Forschungsförderung}
+    docs_per_day: 95
+    types: {grant_application: 0.55, contract_amendment: 0.2, meeting_minutes: 0.1, complaint: 0.15}
+    langs: {en: 0.6, fr: 0.25, de: 0.15}
+    sensitivity: {default: [0.3, 0.6, 0.1], complaint: [0.0, 0.5, 0.5]}
+  - id: procurement
+    prefix: PRC
+    name: {en: Central Procurement Office, fr: Office central des achats, de: Zentrale Beschaffungsstelle}
+    docs_per_day: 120
+    types: {invoice: 0.7, contract_amendment: 0.2, meeting_minutes: 0.1}
+    langs: {en: 0.4, fr: 0.4, de: 0.2}
+    sensitivity: {default: [0.5, 0.5, 0.0]}
+  - id: staff
+    prefix: HRS
+    name: {en: Staff Administration Office, fr: Office de gestion du personnel, de: Amt für Personalverwaltung}
+    docs_per_day: 70
+    types: {reimbursement_claim: 0.75, complaint: 0.15, meeting_minutes: 0.1}
+    langs: {en: 0.35, fr: 0.45, de: 0.2}
+    sensitivity: {default: [0.0, 0.2, 0.8], meeting_minutes: [0.0, 0.8, 0.2]}
+  - id: citizens
+    prefix: CIT
+    name: {en: Citizens' Services Directorate, fr: Direction des services aux citoyens, de: Direktion Bürgerdienste}
+    docs_per_day: 55
+    types: {complaint: 0.7, grant_application: 0.2, meeting_minutes: 0.1}
+    langs: {en: 0.35, fr: 0.35, de: 0.3}
+    sensitivity: {default: [0.1, 0.5, 0.4]}
+
+sla_mix: {interactive: 0.15, standard: 0.6, batch: 0.25}
+sla_seconds: {interactive: 30, standard: 14400, batch: 86400}
+quality_mix: {digital: 0.35, clean_scan: 0.3, poor_scan: 0.2, phone_photo: 0.15}
+pages:
+  grant_application: [3, 6, 10]
+  invoice: [1, 1, 2]
+  reimbursement_claim: [1, 2, 3]
+  complaint: [1, 2]
+  contract_amendment: [2, 4]
+  meeting_minutes: [2, 3, 5]
+
+# Simulated LLM extraction: probability a field is right, before OCR damage. Errors are concrete wrong values
+# (the other date, the net amount, a digit slip, a misspelt organisation) so the real validators judge them.
+llm:
+  slm_edge: {base: 0.93, cer_k: 9.0, unseen_penalty: 0.04, tokens_out: 120}
+  llm_onprem: {base: 0.975, cer_k: 6.0, unseen_penalty: 0.01, tokens_out: 120}
+  llm_cloud: {base: 0.985, cer_k: 5.0, unseen_penalty: 0.005, tokens_out: 120}
+  tokens_per_page: 650
+  error_kinds: {date: other_date, amount: net, reference: digit, organisation: misspell}
+
+people:
+  key_minutes: 5.5               # keying a document by hand
+  review_minutes: 2.0            # checking a pre-filled document
+  field_error: 0.004             # a clerk's error rate per field
+  rate_eur_hour: 42
+  clerks: 6
+
+shocks:
+  dev:
+    - {kind: burst, client: procurement, start: 20, days: 3, factor: 2.5}     # month-end invoices
+  heldout:
+    - {kind: new_forms, client: procurement, start: 0, share: 0.35}           # a client changes its forms
+    - {kind: burst, client: grants, start: 25, days: 3, factor: 4.0}           # call-for-proposals deadline
+    - {kind: outage, target: onprem_gpu, start: 40, days: 1}                   # the on-prem server is down a day
+    - {kind: language, client: citizens, start: 0, langs: {en: 0.2, fr: 0.3, de: 0.5}}

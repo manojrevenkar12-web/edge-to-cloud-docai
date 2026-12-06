@@ -1,0 +1,33 @@
+seeds:
+  dev: [1, 2, 3, 4, 5]
+  heldout: [101, 102, 103, 104, 105]
+calibration_seed: 900          # a past quarter's documents, used only to set the edge gate
+calibration_docs: 320
+target_silent_error: 0.01      # among documents the edge accepts without a person, at most 1% may carry a wrong field
+calibration_margin: 0.5        # the gate is set to half the target on past documents, to leave room for drift
+gate_grid:
+  cls: [0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.98]
+  ocr: [0, 30, 50, 60, 70, 80, 85, 90]
+queue_budget: 0.5              # the router sends work on-prem only if it should finish within half the SLA
+months: 3
+sweep:                          # volume sweep on development seeds only
+  factors: [1, 2, 4, 8, 12]
+  seeds: 2
+  designs: [platform, platform_no_onprem, cloud_only, edge_only]
+
+base: &base {mode: router, gate: true, validate: true, agree: true, queue_aware: true, residency: true, onprem: true}
+designs:
+  manual: {mode: manual}
+  cloud_only: {mode: single, target: azure_functions}
+  onprem_only: {mode: single, target: onprem_gpu}
+  edge_only: {mode: edge_only}
+  platform: *base
+ablations:
+  platform_no_gate: {gate: false}
+  platform_no_agreement: {agree: false}
+  platform_no_validation: {validate: false, agree: false}
+  platform_static: {queue_aware: false}
+  platform_ignore_residency: {residency: false}
+  platform_no_onprem: {onprem: false}
+primary: platform
+baseline: manual

@@ -1,0 +1,25 @@
+- name: Check this is a Jetson with JetPack 6
+  ansible.builtin.command: cat /etc/nv_tegra_release
+  register: tegra
+  changed_when: false
+  failed_when: "'R36' not in tegra.stdout"
+
+- name: Configure Docker for the NVIDIA runtime
+  ansible.builtin.command: nvidia-ctk runtime configure --runtime=docker
+  register: ctk
+  changed_when: "'updated' in ctk.stdout"
+  notify: Restart docker
+
+- name: Set the power mode for sustained inference
+  ansible.builtin.command: nvpmodel -m 0
+  changed_when: true
+
+- name: Write the compose file (small model + docai worker)
+  ansible.builtin.template:
+    src: compose.yml.j2
+    dest: "{{ docai_dir }}/compose.yml"
+    mode: "0640"
+
+- name: Start the stack
+  ansible.builtin.command: docker compose -f {{ docai_dir }}/compose.yml up -d
+  changed_when: true
