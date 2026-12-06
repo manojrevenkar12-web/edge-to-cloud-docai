@@ -34,21 +34,21 @@ document be read, by what, and when can nobody look at the result?*
   managed identity, inbox containers only for public and internal data); Terraform for Azure; Ansible roles and
   Docker images for the on-prem server (vLLM, Mistral Small 24B) and the Jetson Orin (Ollama, 3B model).
 
-## Results on the development seeds
+## Results on five held-out seeds with shocks not seen while building, run once
 
-Seeds 1, 2, 3, 4, 5; about 20,943 documents a quarter from four public bodies. Same documents, same luck for
+Seeds 101, 102, 103, 104, 105; about 21,205 documents a quarter from four public bodies. Same documents, same luck for
 every design.
 
-- **Cost −84% and clerk hours −96% against keying by hand**, with fewer mistakes:
-  0.41% of documents leave with a wrong field, against 1.47% for clerks keying alone.
-- **A model acting alone is not enough.** Sending every page to a hosted model (4.9% with a wrong field)
-  or to the on-prem server (7.5%) is cheaper than clerks and far less accurate. Removing the agreement
-  check alone adds +467 wrong documents a quarter.
-- **The edge gate pays for itself.** 90% of documents finish without a person; sending every document
+- **Cost −80% and clerk hours −92% against keying by hand**, with fewer mistakes:
+  0.60% of documents leave with a wrong field, against 1.49% for clerks keying alone.
+- **A model acting alone is not enough.** Sending every page to a hosted model (5.3% with a wrong field)
+  or to the on-prem server (8.1%) is cheaper than clerks and far less accurate. Removing the agreement
+  check alone adds +699 wrong documents a quarter.
+- **The edge gate pays for itself.** 78% of documents finish without a person; sending every document
   to a model instead costs +19%.
-- **Deadlines:** 1.8% of documents miss their deadline, against 15.1% today.
+- **Deadlines:** 3.5% of documents miss their deadline, against 16.0% today.
 - **The on-prem GPU server does not pay for itself at this volume.** Without it the same platform costs
-  €199 per 1,000 documents instead of €616, with the same accuracy and deadlines. Even at
+  €366 per 1,000 documents instead of €777, with the same accuracy and deadlines. Even at
   4,080 documents a day it is €141 against €177: at these prices
   the server pays only if internal documents may not use the EU cloud region, or a model larger than the edge box
   can hold is required.
@@ -57,54 +57,54 @@ every design.
 
 | Design | Documents with a wrong field | Wrong and nobody looked | Finished without a person | Clerk hours | Cost per 1,000 documents | Missed deadline | Urgent p95 (s) | Restricted documents sent to the cloud |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Today: clerks key every document | 1.47% | 0 | 0% | 1,920 | €3,850 | 15.1% | 508 | 0.0 |
-| Everything to Azure Functions | 4.86% | 916 | 66% | 551 | €1,108 | 4.7% | 330 | 0.0 |
-| Everything to the on-prem GPU server | 7.53% | 1,534 | 87% | 92 | €600 | 2.2% | 126 | 0.0 |
-| Everything on the office edge box | 2.82% | 562 | 92% | 57 | €168 | 1.5% | 135 | 0.0 |
-| **Platform** | 0.41% | 52 | 90% | 73 | €616 | 1.8% | 128 | 0.0 |
-| Platform, no edge gate (every document to a model) | 0.35% | 0 | 77% | 158 | €731 | 3.7% | 127 | 0.0 |
-| Platform, no agreement check | 2.64% | 534 | 94% | 43 | €557 | 1.1% | 126 | 0.0 |
-| Platform, no validators (accept every output) | 11.14% | 2,333 | 100% | 0 | €470 | 0.1% | 17 | 0.0 |
-| Platform, static routing by sensitivity | 0.39% | 52 | 90% | 70 | €611 | 1.7% | 127 | 0.0 |
-| Platform, router ignores data residency | 0.41% | 52 | 90% | 73 | €616 | 1.8% | 128 | 0.0 |
-| Platform without the on-prem server | 0.40% | 52 | 90% | 72 | €199 | 1.7% | 129 | 0.0 |
+| Today: clerks key every document | 1.49% | 0 | 0% | 1,944 | €3,850 | 16.0% | 1,673 | 0.0 |
+| Everything to Azure Functions | 5.33% | 1,029 | 67% | 537 | €1,068 | 5.0% | 330 | 0.0 |
+| Everything to the on-prem GPU server | 8.10% | 1,676 | 86% | 102 | €612 | 3.6% | 126 | 0.0 |
+| Everything on the office edge box | 4.75% | 969 | 88% | 83 | €219 | 2.0% | 137 | 0.0 |
+| **Platform** | 0.60% | 53 | 78% | 158 | €777 | 3.5% | 130 | 0.0 |
+| Platform, no edge gate (every document to a model) | 0.51% | 1 | 67% | 233 | €926 | 5.1% | 127 | 0.0 |
+| Platform, no agreement check | 3.90% | 803 | 92% | 58 | €579 | 1.4% | 129 | 0.0 |
+| Platform, no validators (accept every output) | 23.01% | 4,881 | 100% | 0 | €464 | 0.1% | 18 | 0.0 |
+| Platform, static routing by sensitivity | 0.58% | 53 | 78% | 155 | €772 | 3.4% | 130 | 0.0 |
+| Platform, router ignores data residency | 0.60% | 53 | 78% | 158 | €777 | 3.5% | 130 | 14.8 |
+| Platform without the on-prem server | 0.58% | 52 | 78% | 157 | €366 | 3.4% | 131 | 0.0 |
 
 ### Where the work ran and what it cost
 
 | Design | Model on edge | Model on-prem | Model in cloud | Reviewed by a clerk | Keyed by hand | Fixed (quarter) | Cloud usage | Clerk time |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Today: clerks key every document | 0% | 0% | 0% | 0% | 100% | €0 | €0 | €80,630 |
-| Everything to Azure Functions | 0% | 0% | 74% | 8% | 26% | €0 | €80 | €23,122 |
-| Everything to the on-prem GPU server | 0% | 100% | 0% | 13% | 0% | €8,700 | €0 | €3,873 |
-| Everything on the office edge box | 15% | 0% | 0% | 8% | 0% | €1,140 | €0 | €2,376 |
-| **Platform** | 0% | 15% | 0% | 10% | 0% | €9,840 | €0 | €3,057 |
-| Platform, no edge gate (every document to a model) | 0% | 100% | 0% | 23% | 0% | €8,700 | €0 | €6,617 |
-| Platform, no agreement check | 0% | 15% | 0% | 6% | 0% | €9,840 | €0 | €1,821 |
-| Platform, no validators (accept every output) | 0% | 8% | 0% | 0% | 0% | €9,840 | €0 | €0 |
-| Platform, static routing by sensitivity | 0% | 4% | 11% | 10% | 0% | €9,840 | €11 | €2,939 |
-| Platform, router ignores data residency | 0% | 15% | 0% | 10% | 0% | €9,840 | €0 | €3,057 |
-| Platform without the on-prem server | 4% | 0% | 11% | 10% | 0% | €1,140 | €11 | €3,019 |
+| Today: clerks key every document | 0% | 0% | 0% | 0% | 100% | €0 | €0 | €81,639 |
+| Everything to Azure Functions | 0% | 0% | 75% | 8% | 25% | €0 | €85 | €22,554 |
+| Everything to the on-prem GPU server | 0% | 100% | 0% | 14% | 0% | €8,700 | €0 | €4,278 |
+| Everything on the office edge box | 26% | 0% | 0% | 12% | 0% | €1,140 | €0 | €3,505 |
+| **Platform** | 0% | 26% | 0% | 22% | 0% | €9,840 | €0 | €6,635 |
+| Platform, no edge gate (every document to a model) | 0% | 98% | 1% | 33% | 0% | €9,840 | €1 | €9,804 |
+| Platform, no agreement check | 0% | 26% | 0% | 8% | 0% | €9,840 | €0 | €2,432 |
+| Platform, no validators (accept every output) | 0% | 9% | 0% | 0% | 0% | €9,840 | €0 | €0 |
+| Platform, static routing by sensitivity | 0% | 4% | 22% | 22% | 0% | €9,840 | €21 | €6,516 |
+| Platform, router ignores data residency | 0% | 26% | 0% | 22% | 0% | €9,840 | €0 | €6,634 |
+| Platform without the on-prem server | 4% | 0% | 22% | 22% | 0% | €1,140 | €21 | €6,596 |
 
 | Platform against | Change | 95% interval over seeds |
 |---|---:|---:|
-| Cost vs Today: clerks key every document | −84% | −85% to −83% |
-| Cost vs Everything to Azure Functions | −44% | −50% to −39% |
-| Cost vs Everything to the on-prem GPU server | +3% | −1% to +7% |
-| Cost vs Everything on the office edge box | +269% | +236% to +302% |
-| Documents with a wrong field vs Today: clerks key every document | −71% | −87% to −56% |
-| Documents with a wrong field vs Everything on the office edge box | −85% | −92% to −79% |
-| Clerk hours vs today | −96% | −97% to −95% |
+| Cost vs Today: clerks key every document | −80% | −81% to −79% |
+| Cost vs Everything to Azure Functions | −27% | −34% to −20% |
+| Cost vs Everything to the on-prem GPU server | +27% | +22% to +32% |
+| Cost vs Everything on the office edge box | +256% | +227% to +286% |
+| Documents with a wrong field vs Today: clerks key every document | −59% | −80% to −39% |
+| Documents with a wrong field vs Everything on the office edge box | −88% | −92% to −84% |
+| Clerk hours vs today | −92% | −93% to −91% |
 
 ### Take one part away
 
 | Switch changed | Cost | Wrong documents | Wrong and unseen | Clerk hours | Missed deadline | Residency breaches |
 |---|---:|---:|---:|---:|---:|---:|
-| no edge gate (every document to a model) | +19% | −14 | −52 | +85 | +2.0% | +0.0 |
-| no agreement check | −10% | +467 | +482 | −29 | −0.6% | +0.0 |
-| no validators (accept every output) | −24% | +2,246 | +2,281 | −73 | −1.7% | +0.0 |
-| static routing by sensitivity | −1% | −4 | +0 | −3 | −0.1% | +0.0 |
-| router ignores data residency | +0% | +0 | +0 | +0 | +0.0% | +0.0 |
-| without the on-prem server | −68% | −3 | +0 | −1 | −0.1% | +0.0 |
+| no edge gate (every document to a model) | +19% | −20 | −52 | +75 | +1.7% | +0.0 |
+| no agreement check | −25% | +699 | +750 | −100 | −2.1% | +0.0 |
+| no validators (accept every output) | −40% | +4,753 | +4,828 | −158 | −3.4% | +0.0 |
+| static routing by sensitivity | −1% | −5 | +0 | −3 | −0.1% | +0.0 |
+| router ignores data residency | −0% | +0 | +0 | −0 | −0.0% | +14.8 |
+| without the on-prem server | −53% | −5 | −1 | −1 | −0.1% | +0.0 |
 
 ### At what volume does the on-prem server pay?
 
@@ -122,17 +122,18 @@ Development seeds 1–2, every client's volume multiplied.
 
 | Pages | Tesseract character error rate | Mean word confidence | Rules got every field right |
 |---|---:|---:|---:|
-| Digital (text layer) | 0.0% | 99 | 100% |
-| Clean scan | 0.2% | 95 | 100% |
-| Poor scan | 1.1% | 93 | 88% |
-| Phone photo | 7.4% | 82 | 53% |
-| Known forms (all qualities) | – | – | 91% |
+| Digital (text layer) | 0.0% | 99 | 89% |
+| Clean scan | 0.2% | 95 | 87% |
+| Poor scan | 1.0% | 93 | 75% |
+| Phone photo | 7.3% | 82 | 41% |
+| Known forms (all qualities) | – | – | 88% |
+| New forms (variant never seen) | – | – | 0% |
 
 | Document-type classifier | Accuracy on real OCR output | Size (KB) | µs per page (x86) |
 |---|---:|---:|---:|
-| TF-IDF + logistic regression (on-prem / cloud) | 99.7% | – | – |
-| Hashed n-grams, ONNX fp32 | 99.7% | 384 | 30 |
-| Hashed n-grams, ONNX int8 (edge) | 99.7% | 97 | 24 |
+| TF-IDF + logistic regression (on-prem / cloud) | 99.6% | – | – |
+| Hashed n-grams, ONNX fp32 | 99.7% | 384 | 37 |
+| Hashed n-grams, ONNX int8 (edge) | 99.7% | 97 | 26 |
 
 ### Claims written before the held-out run
 
@@ -141,25 +142,32 @@ Pre-registered in `configs/evals.yml`. **13 of 15 hold.** Failed claims stay her
 
 |  | Claim | Value | Against |
 |---|---|---:|---:|
-| ✅ | Costs at least 70% less than clerks keying every document | -0.84 | -0.7 |
-| ✅ | Needs at least 90% fewer clerk hours than keying every document | -0.9621 | -0.9 |
-| ✅ | At most half as many documents leave with a wrong field as when clerks key them | 0.2818 | 0.5 |
-| ✅ | Sending every page to the on-prem model leaves at least 5x as many wrong documents | 18.19 | 5 |
-| ✅ | Removing the agreement check adds more than 200 wrong documents a quarter | 467.2 | 200 |
-| ✅ | Sending every page to a model instead of gating on the edge costs at least 10% more | 0.1884 | 0.1 |
-| ✅ | Of documents finished without a person, under 1% carry a wrong field | 0.00275 | 0.01 |
-| ✅ | At least 85% of documents finish without a person | 0.8957 | 0.85 |
-| ✅ | Under 5% of documents miss their deadline, at most a fifth of today's rate | 0.1173 | 0.2 |
+| ✅ | Costs at least 70% less than clerks keying every document | -0.7982 | -0.7 |
+| ✅ | Needs at least 90% fewer clerk hours than keying every document | -0.9187 | -0.9 |
+| ✅ | At most half as many documents leave with a wrong field as when clerks key them | 0.4046 | 0.5 |
+| ✅ | Sending every page to the on-prem model leaves at least 5x as many wrong documents | 13.43 | 5 |
+| ✅ | Removing the agreement check adds more than 200 wrong documents a quarter | 699.4 | 200 |
+| ✅ | Sending every page to a model instead of gating on the edge costs at least 10% more | 0.1927 | 0.1 |
+| ✅ | Of documents finished without a person, under 1% carry a wrong field | 0.003267 | 0.01 |
+| ❌ | At least 85% of documents finish without a person | 0.7766 | 0.85 |
+| ❌ | Under 5% of documents miss their deadline, at most a fifth of today's rate | 0.2185 | 0.2 |
 | ✅ | No restricted document is sent to the cloud | 0 | 0 |
-| ❌ | (held-out outage) A router that ignores residency sends restricted documents to the cloud | 0 | 0 |
-| ❌ | (held-out new forms) Under 1% of new-form documents leave wrong without a person | – | 0.01 |
+| ✅ | (held-out outage) A router that ignores residency sends restricted documents to the cloud | 14.8 | 0 |
+| ✅ | (held-out new forms) Under 1% of new-form documents leave wrong without a person | 0 | 0.01 |
 | ✅ | The int8 edge classifier is within half a point of fp32 on real OCR output | 1 | 0.995 |
 | ✅ | The int8 model is under 30% of the fp32 size | 0.2518 | 0.3 |
-| ✅ | At this volume the platform without the on-prem server costs at least 50% less | -0.6774 | -0.5 |
+| ✅ | At this volume the platform without the on-prem server costs at least 50% less | -0.5298 | -0.5 |
 
 ### Development against held-out
 
-_Held-out not run yet._
+| Platform | Development seeds | Held-out seeds |
+|---|---:|---:|
+| Documents with a wrong field | 0.41% | 0.60% |
+| Wrong and nobody looked | 52 | 53 |
+| Finished without a person | 90% | 78% |
+| Cost per 1,000 documents | €616 | €777 |
+| Missed deadline | 1.8% | 3.5% |
+| Restricted documents sent to the cloud | 0 | 0 |
 
 Shocks in development:
 

@@ -1,0 +1,30 @@
+{
+ "locked_at": "2026-12-06T14:35:10+00:00",
+ "report": "fe1c927155130338481b38d05fdec70f62b98380cae8f4e47cc7563ed8614e85",
+ "decision_files": {
+  "configs/world.yml": "80c0d5069fbd63f5bfd1c41ac13e1b62d126ffc725b7e3cd859538a374f14d98",
+  "configs/lab.yml": "d24ce8e2bc2dddd5746cffd90820d364ef4a19f423eaf87f30015ca1de6e38f5",
+  "configs/evals.yml": "6c88bbdcb25eba748e20c84674719cecad614dd0aff123d6c3a6bc0aa7170481",
+  "configs/targets.yml": "afffb4de6d75318ab9f8cc62cc27a220cee20364d30d9529403b71f65c5f8d1c",
+  "src/docai/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "src/docai/config.py": "c02fb6e0b6355e2a8dfbb48dbf8b341f1315876e2b8fab5510c1881e9052ff15",
+  "src/docai/docs/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "src/docai/docs/generate.py": "5757075fff0cc4e692328410363d93bb96c28782c014edae441532ffec54d0ce",
+  "src/docai/docs/render.py": "ac2b4964f44f3426788dfb7a4d13a3552229a27c4a29f00ac5f7510d481ec03f",
+  "src/docai/extract/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "src/docai/extract/rules.py": "eb998099722f6d12019ae9be67779269f0d2fa61a5c96759f97a3eec3258fed4",
+  "src/docai/lab/study.py": "2f5b7001313d6e5518632cc53d012d532fb6a845276bd4aea2100febda1beaa5",
+  "src/docai/llm/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "src/docai/llm/tiers.py": "55e9db5c1b0d6c89e7991f8c449a993258d7ca91f8443b145ec56a863a86ecf1",
+  "src/docai/models/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "src/docai/models/classify.py": "3430bf3857fafbf0f689dd42288d70a762035a681a56a959b8004fa56f9cec05",
+  "src/docai/ocr/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "src/docai/ocr/tesseract.py": "715363a846ae0b071c8ee3ce2c0841c0a9136b419a99580b565cc3a4e509257a",
+  "src/docai/paths.py": "eadb33581e465c76ab430b44ca96d0e244e3e8058cf39780d1c04bdf075b2493",
+  "src/docai/route/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "src/docai/route/gate.py": "bfdeb522a235037ee1b5197e6dca6df1eb339d22526024f4315baa8c31b2c608",
+  "src/docai/world/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "src/docai/world/pool.py": "2eb8d90c979dba037b24f68589c8a8c307854af77e3e5ac451176936f9a8763e",
+  "src/docai/world/sim.py": "8c5995146cd89acf7cc150a028d40d3ecec10f5cece91beed688113ceb3ef5c0"
+ }
+}
